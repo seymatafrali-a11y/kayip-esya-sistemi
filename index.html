@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulundu</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0f1630; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; }
+.app { width: 100%; max-width: 430px; padding: 20px; }
+.baslik { display: flex; justify-content: space-between; align-items: center; font-size: 13px; letter-spacing: 1px; color: #aab; margin-bottom: 14px; }
+.nokta { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; margin-right: 8px; }
+.hikayeler { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; min-height: 100px; }
+.hikaye { text-align: center; font-size: 12px; width: 76px; min-width: 76px; position: relative; }
+.halka { width: 66px; height: 66px; border-radius: 50%; border: 3px solid #f0523f; background: #1d2548; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 12px; }
+.puan { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: #ef4444; border-radius: 10px; padding: 1px 7px; font-size: 11px; font-weight: bold; }
+.ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bos { color: #aab; font-size: 14px; padding: 20px 0; }
+
+.karma { margin: 20px 0; background: #1a2347; border: 1px solid #2c3a6b; border-radius: 28px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; background: #2d3a6b; border: 2px solid #4ade80; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.karma-orta { flex: 1; }
+.rozet { display: inline-block; background: #1f3d3a; color: #4ade80; font-size: 13px; font-weight: bold; padding: 4px 10px; border-radius: 12px; }
+.karma-yazi { margin: 6px 0; color: #aab; font-size: 14px; }
+.karma-yazi b { color: #fff; font-size: 20px; }
+.cubuk { height: 7px; background: #2b3358; border-radius: 4px; }
+.cubuk div { width: 75%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4ade80, #f59e0b, #f97316); }
+.zil { width: 48px; height: 48px; border-radius: 50%; background: #2b3358; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+.butonlar { display: flex; gap: 14px; }
+.buton { flex: 1; border: none; border-radius: 28px; padding: 22px 16px; text-align: left; color: #111; cursor: pointer; font-family: inherit; }
+.buton .ikon { font-size: 36px; }
+.buton h2 { font-size: 26px; margin: 12px 0 4px; }
+.buton p { font-size: 14px; opacity: 0.75; }
+.buton span { display: inline-block; margin-top: 10px; background: rgba(0,0,0,0.15); padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
+.yesil { background: #5fdc79; box-shadow: 0 0 30px rgba(95,220,121,0.35); }
+.turuncu { background: #f0883a; box-shadow: 0 0 30px rgba(240,136,58,0.35); }
+
+.radar-kart { margin-top: 20px; background: #1a2347; border: 1px solid #2c3a6b; border-radius: 28px; padding: 20px; }
+.radar-ust { display: flex; justify-content: space-between; align-items: center; }
+.radar-ust h3 { font-size: 22px; }
+.canli { background: #1f3d3a; color: #4ade80; padding: 6px 12px; border-radius: 14px; font-size: 13px; font-weight: bold; }
+.alt-yazi { color: #aab; font-size: 14px; margin-top: 4px; }
+.radar { position: relative; height: 300px; margin-top: 10px; }
+.cember { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid rgba(74,222,128,0.4); border-radius: 50%; }
+.nokta2 { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #0f1630; transform: translate(-50%, -50%); }
+.etiket { position: absolute; transform: translate(-50%, 0); background: #2b3358; padding: 3px 10px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.birlesti { margin-top: 10px; background: #1f3350; border-radius: 24px; padding: 16px; text-align: center; font-size: 20px; }
+.liste-link { display: block; text-align: center; margin-top: 16px; color: #aab; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="baslik">
+    <div><span class="nokta"></span>URGENT LOST ITEMS</div>
+    <div>{{ acil|length }} active</div>
+  </div>
+
+  <div class="hikayeler">
+    {% for a in acil %}
+    <div class="hikaye">
+      <div class="halka">{{ a.emoji }}</div>
+      <span class="puan">+{{ a.puan }}</span>
+      <div class="ad">{{ a.ad }}</div>
+    </div>
+    {% else %}
+    <div class="bos">Henüz kayıp ilanı yok. "Kaybettim" ile ilk ilanı ver!</div>
+    {% endfor %}
+  </div>
+
+  <div class="karma">
+    <div class="avatar">🙂</div>
+    <div class="karma-orta">
+      <div class="rozet">CAMPUS HERO</div>
+      <div class="karma-yazi">Karma Points: <b>450</b></div>
+      <div class="cubuk"><div></div></div>
+    </div>
+    <div class="zil">🔔</div>
+  </div>
+
+  <div class="butonlar">
+    <button class="buton yesil" onclick="location.href='/ekle?tur=buldum'">
+      <div class="ikon">📸</div>
+      <h2>Buldum</h2>
+      <p>I found something</p>
+      <span>+50 karma</span>
+    </button>
+    <button class="buton turuncu" onclick="location.href='/ekle?tur=kaybettim'">
+      <div class="ikon">🔍</div>
+      <h2>Kaybettim</h2>
+      <p>I lost something</p>
+      <span>Get matched fast</span>
+    </button>
+  </div>
+
+  <div class="radar-kart">
+    <div class="radar-ust">
+      <h3>📡 Campus Radar</h3>
+      <div class="canli">● LIVE</div>
+    </div>
+    <div class="alt-yazi">{{ son_24 }} items found in the last 24h</div>
+
+    <div class="radar">
+      <div class="cember" style="width:280px;height:280px"></div>
+      <div class="cember" style="width:210px;height:210px"></div>
+      <div class="cember" style="width:140px;height:140px"></div>
+      <div class="cember" style="width:70px;height:70px"></div>
+
+      {% for r in radar %}
+      <div class="nokta2" style="left:{{ r.x }}%;top:{{ r.y }}%;background:{{ '#f59e0b' if r.kayip > 0 else '#4ade80' }}"></div>
+      <div class="etiket" style="left:{{ r.x }}%;top:{{ r.y + 8 }}%">{{ r.yer }} ({{ r.kayip + r.bulunan }})</div>
+      {% endfor %}
+    </div>
+
+    <div class="birlesti">💚 <b>1,241</b> items reunited!</div>
+  </div>
+
+  <a class="liste-link" href="/liste">Tüm eşyaları gör →</a>
+
+</div>
+</body>
+</html>

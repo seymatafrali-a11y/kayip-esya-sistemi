@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eşyalar</title>
+<style>
+body { background:#0f1630; color:#fff; font-family:Arial,sans-serif; display:flex; justify-content:center; margin:0; }
+.kutu { width:100%; max-width:430px; padding:20px; }
+.kart { background:#1a2347; border:1px solid #2c3a6b; border-radius:20px; padding:16px; margin-top:14px; }
+.rozet { display:inline-block; padding:3px 10px; border-radius:10px; font-size:13px; font-weight:bold; color:#111; }
+.buldum { background:#5fdc79; }
+.kaybettim { background:#f0883a; }
+.kucuk { color:#aab; font-size:14px; margin-top:6px; }
+a { color:#aab; }
+.benim { display:inline-block; margin-top:12px; background:#5fdc79; color:#111; font-weight:bold; padding:8px 16px; border-radius:14px; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="kutu">
+  <a href="/">← Ana sayfa</a>
+  <h1>Tüm eşyalar</h1>
+  {% for e in esyalar %}
+  <div class="kart">
+    <span class="rozet {{ e.tur }}">{{ "BULUNDU" if e.tur == "buldum" else "KAYIP" }}</span>
+    <h3>{{ e.ad }}</h3>
+    <div class="kucuk">{{ e.kategori }} · {{ e.yer }} · {{ e.zaman.strftime("%d.%m %H:%M") }}</div>
+    {% if e.aciklama %}<div class="kucuk">{{ e.aciklama }}</div>{% endif %}
+    {% if e.tur == "buldum" %}
+      <div class="kucuk">📍 Şu an: {{ e.teslim_noktasi }}</div>
+      {% if e.gizli_soru %}
+        <a class="benim" href="/dogrula/{{ e.id }}">🙋 Bu benim</a>
+      {% else %}
+        <div class="kucuk">🔒 Bu eşyayı teslim noktasından kimlikle alabilirsin.</div>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="kucuk">Henüz kayıt yok.</p>
+  {% endfor %}
+</div>
+</body>
+</html>

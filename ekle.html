@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eşya Ekle</title>
+<style>
+body { background:#0f1630; color:#fff; font-family:Arial,sans-serif; display:flex; justify-content:center; margin:0; }
+.kutu { width:100%; max-width:430px; padding:20px; }
+h1 { font-size:26px; }
+label { display:block; margin:14px 0 6px; color:#aab; font-size:14px; }
+input, select, textarea { width:100%; padding:12px; border-radius:12px; border:1px solid #2c3a6b; background:#1a2347; color:#fff; font-size:16px; box-sizing:border-box; }
+button { margin-top:22px; width:100%; padding:16px; border:none; border-radius:16px; font-size:18px; font-weight:bold; cursor:pointer; background:{{ '#5fdc79' if tur == 'buldum' else '#f0883a' }}; }
+summary { cursor:pointer; margin-top:20px; color:#aab; font-size:15px; }
+a { color:#aab; }
+</style>
+</head>
+<body>
+<div class="kutu">
+  <a href="/">← Geri</a>
+  <h1>{{ "📸 Bir şey buldum" if tur == "buldum" else "🔍 Bir şey kaybettim" }}</h1>
+
+  <form method="post">
+    <input type="hidden" name="tur" value="{{ tur }}">
+
+    <label>{{ "Ne buldun?" if tur == "buldum" else "Ne kaybettin?" }}</label>
+    <input name="ad" required placeholder="Örn: Siyah cüzdan">
+
+    {% if tur == "kaybettim" %}
+    <label>Kategori</label>
+    <select name="kategori">
+      <option>Elektronik</option>
+      <option>Cüzdan / Kimlik</option>
+      <option>Anahtar</option>
+      <option>Kitap / Defter</option>
+      <option>Giyim</option>
+      <option>Diğer</option>
+    </select>
+    {% endif %}
+
+    <label>Nerede? ({{ "bulduğun" if tur == "buldum" else "kaybettiğin" }} yer)</label>
+    <select name="yer">
+      <option>Kütüphane</option>
+      <option>Yemekhane</option>
+      <option>Öğrenci Kafe</option>
+      <option>Derslik / Amfi</option>
+      <option>Yurt</option>
+      <option>Diğer</option>
+    </select>
+
+    {% if tur == "buldum" %}
+    <label>Eşya şu an nerede?</label>
+    <select name="teslim_noktasi" id="teslim">
+      <option>Bende</option>
+      <option>Güvenlik</option>
+      <option>Kütüphane danışma</option>
+      <option>Öğrenci işleri</option>
+    </select>
+
+    <label>Kategori (isteğe bağlı)</label>
+    <select name="kategori" id="kategori">
+      <option value="Diğer">Belirtmek istemiyorum</option>
+      <option>Elektronik</option>
+      <option>Cüzdan / Kimlik</option>
+      <option>Anahtar</option>
+      <option>Kitap / Defter</option>
+      <option>Giyim</option>
+      <option>Diğer</option>
+    </select>
+
+    <label id="soruEtiket">Gizli soru</label>
+    <select name="gizli_soru" id="soru"></select>
+
+    <label>Bu sorunun cevabı (sadece sen göreceksin)</label>
+    <input name="gizli_cevap" id="cevap" placeholder="Eşyaya bakarak cevabı yaz">
+
+    <details>
+      <summary>Daha fazla detay (isteğe bağlı)</summary>
+      <label>Açıklama</label>
+      <textarea name="aciklama" rows="3" placeholder="Renk, marka, özel işaret..."></textarea>
+    </details>
+    {% else %}
+    <label>Açıklama</label>
+    <textarea name="aciklama" rows="3" placeholder="Renk, marka, özel işaret..."></textarea>
+    {% endif %}
+
+    <button type="submit">Kaydet</button>
+  </form>
+</div>
+
+{% if tur == "buldum" %}
+<script>
+var SORULAR = {{ sorular | tojson }};
+
+function sorulariDoldur() {
+  var kategori = document.getElementById("kategori").value;
+  var liste = SORULAR[kategori] || SORULAR["Diğer"];
+  var menu = document.getElementById("soru");
+  menu.innerHTML = '<option value="">Bir soru seç</option>';
+  liste.forEach(function (soru) {
+    var secenek = document.createElement("option");
+    secenek.value = soru;
+    secenek.textContent = soru;
+    menu.appendChild(secenek);
+  });
+}
+
+function guncelle() {
+  var zorunlu = document.getElementById("teslim").value === "Bende";
+  document.getElementById("soru").required = zorunlu;
+  document.getElementById("cevap").required = zorunlu;
+  document.getElementById("soruEtiket").textContent = zorunlu
+    ? "Gizli soru (zorunlu, eşya sende olduğu için)"
+    : "Gizli soru (isteğe bağlı)";
+}
+
+document.getElementById("kategori").addEventListener("change", sorulariDoldur);
+document.getElementById("teslim").addEventListener("change", guncelle);
+sorulariDoldur();
+guncelle();
+</script>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaydedildi</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0f1630; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; }
+.app { width: 100%; max-width: 430px; padding: 20px; }
+.kart { margin-top: 30px; background: #1a2347; border: 1px solid #2c3a6b; border-radius: 28px; padding: 24px; }
+h1 { font-size: 24px; margin-bottom: 10px; }
+p { color: #aab; font-size: 15px; line-height: 1.5; margin-bottom: 14px; }
+input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #2c3a6b; background: #0f1630; color: #fff; font-size: 14px; }
+.uyari { color: #f59e0b; font-size: 14px; margin-top: 14px; }
+a { display: block; text-align: center; margin-top: 20px; color: #aab; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="kart">
+    <h1>✅ Eşya kaydedildi</h1>
+    <p><b>{{ esya.ad }}</b> kaydedildi. Sahibi çıkarsa onunla bu linkten yazışacaksın:</p>
+    <input type="text" value="{{ link }}" readonly onclick="this.select()">
+    <p class="uyari">⚠️ Bu linki kaydet! Sohbete girmenin tek yolu bu, başka yerde gösterilmeyecek.</p>
+  </div>
+  <a href="/liste">Tüm eşyaları gör →</a>
+</div>
+</body>
+</html>
