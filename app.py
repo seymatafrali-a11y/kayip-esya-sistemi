@@ -46,6 +46,8 @@ class Esya(db.Model):
     gizli_soru = db.Column(db.String(200))
     gizli_cevap = db.Column(db.String(200))
     teslim_noktasi = db.Column(db.String(100))
+    iletisim_turu = db.Column(db.String(20))
+    iletisim = db.Column(db.String(200))
     chat_token = db.Column(db.String(64), unique=True)
     zaman = db.Column(db.DateTime, default=datetime.now)
 
@@ -109,12 +111,22 @@ def ekle():
             gizli_soru=request.form.get("gizli_soru"),
             gizli_cevap=request.form.get("gizli_cevap"),
             teslim_noktasi=request.form.get("teslim_noktasi"),
+            iletisim_turu=(
+    request.form.get("iletisim_turu")
+    if request.form.get("tur") == "buldum"
+    and request.form.get("teslim_noktasi") == "Bende"
+    else None
+),
+iletisim=(
+    request.form.get("iletisim", "").strip()
+    if request.form.get("tur") == "buldum"
+    and request.form.get("teslim_noktasi") == "Bende"
+    else None
+),
             chat_token=secrets.token_urlsafe(16),
         )
         db.session.add(yeni)
         db.session.commit()
-        if yeni.tur == "buldum":
-            return redirect("/kaydedildi/" + yeni.chat_token)
         return redirect("/liste")
     tur = request.args.get("tur", "kaybettim")
     return sayfa("ekle.html", tur=tur, sorular=GUVENLIK_SORULARI)
@@ -190,5 +202,21 @@ def liste():
 
 with app.app_context():
     db.create_all()
+
+    with db.engine.begin() as conn:
+        kolonlar = {
+            satir[1]
+            for satir in conn.exec_driver_sql("PRAGMA table_info(esya)")
+        }
+
+        if "iletisim_turu" not in kolonlar:
+            conn.exec_driver_sql(
+                "ALTER TABLE esya ADD COLUMN iletisim_turu VARCHAR(20)"
+            )
+
+        if "iletisim" not in kolonlar:
+            conn.exec_driver_sql(
+                "ALTER TABLE esya ADD COLUMN iletisim VARCHAR(200)"
+            )
 
 app.run(debug=True)

@@ -29,7 +29,16 @@ a { display: block; text-align: center; margin-top: 20px; color: #aab; }
       <p class="dogru">✅ Doğru cevap! Eşyanın sahibi olduğunu doğruladın.</p>
       <div class="yer">📍 Eşya şu an: <b>{{ esya.teslim_noktasi }}</b></div>
       {% if esya.teslim_noktasi == "Bende" %}
-        <p>Eşya bulanın yanında. Bulanla iletişim özelliği yakında eklenecek.</p>
+        {% if esya.iletisim_turu == "whatsapp" %}
+  <p>Bulan kişiye WhatsApp'tan ulaş:</p>
+  <a href="https://wa.me/{{ esya.iletisim|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') }}">WhatsApp'tan yaz</a>
+{% elif esya.iletisim_turu == "instagram" %}
+  <p>Bulan kişiye Instagram'dan ulaş:</p>
+  <a href="https://www.instagram.com/{{ esya.iletisim|replace('@', '') }}">Instagram'ı aç</a>
+{% elif esya.iletisim_turu == "email" %}
+  <p>Bulan kişiye e-posta gönder:</p>
+  <a href="mailto:{{ esya.iletisim }}">{{ esya.iletisim }}</a>
+{% endif %}
       {% else %}
         <p>Eşyayı bu noktadan kimliğinle alabilirsin.</p>
       {% endif %}

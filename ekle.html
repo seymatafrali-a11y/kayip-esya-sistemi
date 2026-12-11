@@ -56,6 +56,22 @@ a { color:#aab; }
       <option>Kütüphane danışma</option>
       <option>Öğrenci işleri</option>
     </select>
+    <div id="iletisimKutusu" style="display:none">
+  <label>Nasıl ulaşsınlar?</label>
+  <select name="iletisim_turu" id="iletisimTuru">
+    <option value="">Birini seç</option>
+    <option value="whatsapp">WhatsApp</option>
+    <option value="instagram">Instagram</option>
+    <option value="email">E-posta</option>
+  </select>
+
+  <label>İletişim bilgin</label>
+  <input
+    name="iletisim"
+    id="iletisim"
+    placeholder="Telefon numaran, Instagram kullanıcı adın veya e-posta adresin"
+  >
+</div>
 
     <label>Kategori (isteğe bağlı)</label>
     <select name="kategori" id="kategori">
@@ -107,6 +123,10 @@ function sorulariDoldur() {
 
 function guncelle() {
   var zorunlu = document.getElementById("teslim").value === "Bende";
+  var kutu = document.getElementById("iletisimKutusu");
+  kutu.style.display = zorunlu ? "block" : "none";
+  document.getElementById("iletisimTuru").required = zorunlu;
+  document.getElementById("iletisim").required = zorunlu;
   document.getElementById("soru").required = zorunlu;
   document.getElementById("cevap").required = zorunlu;
   document.getElementById("soruEtiket").textContent = zorunlu
