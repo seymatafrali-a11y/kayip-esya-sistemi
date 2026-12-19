@@ -56,26 +56,27 @@ a { color:#aab; }
       <option>Kütüphane danışma</option>
       <option>Öğrenci işleri</option>
     </select>
+
     <div id="iletisimKutusu" style="display:none">
-  <label>Nasıl ulaşsınlar?</label>
-  <select name="iletisim_turu" id="iletisimTuru">
-    <option value="">Birini seç</option>
-    <option value="whatsapp">WhatsApp</option>
-    <option value="instagram">Instagram</option>
-    <option value="email">E-posta</option>
-  </select>
+      <label>Nasıl ulaşsınlar?</label>
+      <select name="iletisim_turu" id="iletisimTuru">
+        <option value="">Birini seç</option>
+        <option value="whatsapp">WhatsApp</option>
+        <option value="instagram">Instagram</option>
+        <option value="email">E-posta</option>
+      </select>
 
-  <label>İletişim bilgin</label>
-  <input
-    name="iletisim"
-    id="iletisim"
-    placeholder="Telefon numaran, Instagram kullanıcı adın veya e-posta adresin"
-  >
-</div>
+      <label>İletişim bilgin</label>
+      <input
+        name="iletisim"
+        id="iletisim"
+        placeholder="Telefon numaran, Instagram kullanıcı adın veya e-posta adresin"
+      >
+    </div>
 
-    <label>Kategori (isteğe bağlı)</label>
-    <select name="kategori" id="kategori">
-      <option value="Diğer">Belirtmek istemiyorum</option>
+    <label>Kategori</label>
+    <select name="kategori" id="kategori" required>
+      <option value="">Kategori seç</option>
       <option>Elektronik</option>
       <option>Cüzdan / Kimlik</option>
       <option>Anahtar</option>
@@ -88,12 +89,12 @@ a { color:#aab; }
     <select name="gizli_soru" id="soru"></select>
 
     <label>Bu sorunun cevabı (sadece sen göreceksin)</label>
-    <input name="gizli_cevap" id="cevap" placeholder="Eşyaya bakarak cevabı yaz">
+    <input name="gizli_cevap" id="cevap" placeholder="Kısa yaz. Birden fazla bilgi varsa virgülle ayır">
 
     <details>
       <summary>Daha fazla detay (isteğe bağlı)</summary>
       <label>Açıklama</label>
-      <textarea name="aciklama" rows="3" placeholder="Renk, marka, özel işaret..."></textarea>
+      <textarea name="aciklama" rows="3" placeholder="Bunu herkes görür. Gizli sorunun cevabını buraya yazma!"></textarea>
     </details>
     {% else %}
     <label>Açıklama</label>
@@ -110,9 +111,16 @@ var SORULAR = {{ sorular | tojson }};
 
 function sorulariDoldur() {
   var kategori = document.getElementById("kategori").value;
-  var liste = SORULAR[kategori] || SORULAR["Diğer"];
   var menu = document.getElementById("soru");
+  menu.innerHTML = "";
+
+  if (kategori === "") {
+    menu.innerHTML = '<option value="">Önce kategori seç</option>';
+    return;
+  }
+
   menu.innerHTML = '<option value="">Bir soru seç</option>';
+  var liste = SORULAR[kategori] || SORULAR["Diğer"];
   liste.forEach(function (soru) {
     var secenek = document.createElement("option");
     secenek.value = soru;
@@ -123,19 +131,24 @@ function sorulariDoldur() {
 
 function guncelle() {
   var zorunlu = document.getElementById("teslim").value === "Bende";
+  var soruSecildi = document.getElementById("soru").value !== "";
   var kutu = document.getElementById("iletisimKutusu");
   kutu.style.display = zorunlu ? "block" : "none";
   document.getElementById("iletisimTuru").required = zorunlu;
   document.getElementById("iletisim").required = zorunlu;
   document.getElementById("soru").required = zorunlu;
-  document.getElementById("cevap").required = zorunlu;
+  document.getElementById("cevap").required = zorunlu || soruSecildi;
   document.getElementById("soruEtiket").textContent = zorunlu
     ? "Gizli soru (zorunlu, eşya sende olduğu için)"
     : "Gizli soru (isteğe bağlı)";
 }
 
-document.getElementById("kategori").addEventListener("change", sorulariDoldur);
+document.getElementById("kategori").addEventListener("change", function () {
+  sorulariDoldur();
+  guncelle();
+});
 document.getElementById("teslim").addEventListener("change", guncelle);
+document.getElementById("soru").addEventListener("change", guncelle);
 sorulariDoldur();
 guncelle();
 </script>

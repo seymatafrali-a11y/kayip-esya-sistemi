@@ -6,61 +6,116 @@
 <title>Bulundu</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #0f1630; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; }
-.app { width: 100%; max-width: 430px; padding: 20px; }
+body { background: #050a1c; color: #fff; font-family: Arial, sans-serif; display: flex; justify-content: center; overflow-x: hidden; }
+.app { width: 100%; max-width: 430px; padding: 20px; position: relative; z-index: 1; }
 .baslik { display: flex; justify-content: space-between; align-items: center; font-size: 13px; letter-spacing: 1px; color: #aab; margin-bottom: 14px; }
 .nokta { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; margin-right: 8px; }
 .hikayeler { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; min-height: 100px; }
-.hikaye { text-align: center; font-size: 12px; width: 76px; min-width: 76px; position: relative; }
-.halka { width: 66px; height: 66px; border-radius: 50%; border: 3px solid #f0523f; background: #1d2548; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 12px; }
-.puan { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: #ef4444; border-radius: 10px; padding: 1px 7px; font-size: 11px; font-weight: bold; }
+.hikaye { text-align: center; font-size: 12px; width: 76px; min-width: 76px; position: relative; cursor: pointer; }
+.halka { width: 66px; height: 66px; border-radius: 50%; border: 3px solid #f0523f; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 12px; }
+.puan { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: #ef4444; border-radius: 10px; padding: 1px 7px; font-size: 11px; font-weight: bold; z-index: 2; }
 .ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bos { color: #aab; font-size: 14px; padding: 20px 0; }
 
-.karma { margin: 20px 0; background: #1a2347; border: 1px solid #2c3a6b; border-radius: 28px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+.karma { margin: 20px 0; background: linear-gradient(135deg, #1f2f6e, #141f4a); border: 1px solid rgba(120,150,255,0.35); border-radius: 28px; padding: 16px; display: flex; align-items: center; gap: 14px; }
 .avatar { width: 56px; height: 56px; border-radius: 50%; background: #2d3a6b; border: 2px solid #4ade80; display: flex; align-items: center; justify-content: center; font-size: 28px; }
 .karma-orta { flex: 1; }
 .rozet { display: inline-block; background: #1f3d3a; color: #4ade80; font-size: 13px; font-weight: bold; padding: 4px 10px; border-radius: 12px; }
 .karma-yazi { margin: 6px 0; color: #aab; font-size: 14px; }
 .karma-yazi b { color: #fff; font-size: 20px; }
 .cubuk { height: 7px; background: #2b3358; border-radius: 4px; }
-.cubuk div { width: 75%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4ade80, #f59e0b, #f97316); }
+.cubuk div { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4ade80, #f59e0b, #f97316); }
 .zil { width: 48px; height: 48px; border-radius: 50%; background: #2b3358; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 
+/* Buldum / Kaybettim butonları (foto dosyası varsa görünür, yoksa degrade) */
 .butonlar { display: flex; gap: 14px; }
-.buton { flex: 1; border: none; border-radius: 28px; padding: 22px 16px; text-align: left; color: #111; cursor: pointer; font-family: inherit; }
-.buton .ikon { font-size: 36px; }
-.buton h2 { font-size: 26px; margin: 12px 0 4px; }
-.buton p { font-size: 14px; opacity: 0.75; }
-.buton span { display: inline-block; margin-top: 10px; background: rgba(0,0,0,0.15); padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
-.yesil { background: #5fdc79; box-shadow: 0 0 30px rgba(95,220,121,0.35); }
-.turuncu { background: #f0883a; box-shadow: 0 0 30px rgba(240,136,58,0.35); }
+.buton { position: relative; overflow: hidden; flex: 1; min-height: 230px; display: flex; flex-direction: column; border: none; border-radius: 28px; padding: 20px 16px; text-align: left; color: #fff; cursor: pointer; font-family: inherit; }
+.buton .ikon { font-size: 76px; line-height: 1; margin-bottom: auto; position: relative; z-index: 2; animation: sallan 3s ease-in-out infinite; transform-origin: 30% 80%; }
+.buton h2 { font-size: 26px; margin: 12px 0 4px; position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+.buton p { font-size: 14px; opacity: 0.95; position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+.buton .etiket2 { align-self: flex-start; margin-top: 10px; background: rgba(255,255,255,0.25); padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; position: relative; z-index: 2; }
+.buton .s { position: absolute; opacity: 0.4; z-index: 1; animation: yuzen 4s ease-in-out infinite alternate; }
+.yesil { background: linear-gradient(180deg, rgba(0,40,15,0.05), rgba(0,30,10,0.55)), url('/static/foto/buldum.jpg') center/cover, linear-gradient(145deg, #5fdc79, #1f9a4d 70%, #0f6b33); box-shadow: 0 0 30px rgba(95,220,121,0.35); }
+.turuncu { background: linear-gradient(180deg, rgba(60,20,0,0.05), rgba(50,15,0,0.55)), url('/static/foto/kaybettim.jpg') center/cover, linear-gradient(145deg, #ffa24d, #e8672a 70%, #a8400f); box-shadow: 0 0 30px rgba(240,136,58,0.35); }
+@keyframes sallan { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) scale(1.06); } }
+@keyframes yuzen { to { transform: translateY(-10px) rotate(8deg); } }
 
-.radar-kart { margin-top: 20px; background: #1a2347; border: 1px solid #2c3a6b; border-radius: 28px; padding: 20px; }
+.radar-kart { margin-top: 20px; background: linear-gradient(160deg, #1b2a63, #0d1640); border: 1px solid rgba(120,150,255,0.3); border-radius: 28px; padding: 20px; }
 .radar-ust { display: flex; justify-content: space-between; align-items: center; }
 .radar-ust h3 { font-size: 22px; }
 .canli { background: #1f3d3a; color: #4ade80; padding: 6px 12px; border-radius: 14px; font-size: 13px; font-weight: bold; }
 .alt-yazi { color: #aab; font-size: 14px; margin-top: 4px; }
-.radar { position: relative; height: 300px; margin-top: 10px; }
+.radar { position: relative; height: 300px; margin-top: 10px; background: radial-gradient(circle, rgba(74,222,128,0.10), transparent 70%); overflow: hidden; }
 .cember { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px solid rgba(74,222,128,0.4); border-radius: 50%; }
-.nokta2 { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #0f1630; transform: translate(-50%, -50%); }
+.capraz-x { position: absolute; top: 50%; left: 50%; width: 280px; height: 1px; margin-left: -140px; background: rgba(74,222,128,0.25); }
+.capraz-y { position: absolute; top: 50%; left: 50%; width: 1px; height: 280px; margin-top: -140px; background: rgba(74,222,128,0.25); }
+.tarama { position: absolute; top: 50%; left: 50%; width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(74,222,128,0) 0deg, rgba(74,222,128,0) 270deg, rgba(74,222,128,0.45) 358deg, rgba(74,222,128,0.95) 360deg);
+  animation: don 4s linear infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+.merkez { position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+.nokta2 { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 3px solid #0f1630; transform: translate(-50%, -50%); animation: nabiz 2s ease-out infinite; }
+@keyframes nabiz { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.6); } 100% { box-shadow: 0 0 0 16px rgba(255,255,255,0); } }
 .etiket { position: absolute; transform: translate(-50%, 0); background: #2b3358; padding: 3px 10px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
-.birlesti { margin-top: 10px; background: #1f3350; border-radius: 24px; padding: 16px; text-align: center; font-size: 20px; }
+.birlesti { margin-top: 10px; background: #1a3a7a; border-radius: 24px; padding: 16px; text-align: center; font-size: 20px; }
 .liste-link { display: block; text-align: center; margin-top: 16px; color: #aab; }
+.app::before, .app::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; filter: blur(50px); }
+.app::before { width: 300px; height: 300px; top: 140px; left: -90px; background: rgba(59,130,246,0.55); animation: yuz 9s ease-in-out infinite alternate; }
+.app::after { width: 320px; height: 320px; bottom: 120px; right: -100px; background: rgba(139,92,246,0.5); animation: yuz 11s ease-in-out infinite alternate-reverse; }
+@keyframes yuz { to { transform: translate(30px, 40px) scale(1.15); } }
+
+/* Hikâye görüntüleyici */
+.katman { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.92); justify-content: center; align-items: center; }
+.h-kutu { position: relative; overflow: hidden; width: 100%; max-width: 430px; height: 100%; max-height: 860px; }
+.h-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.h-karartma { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.78) 100%); }
+.h-dekor { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.h-dekor span { position: absolute; opacity: 0.25; animation: yuzen 3.5s ease-in-out infinite alternate; }
+.h-cizim { position: absolute; top: 12%; left: 0; right: 0; z-index: 1; display: flex; justify-content: center; animation: nefes 3s ease-in-out infinite; filter: drop-shadow(0 12px 25px rgba(0,0,0,0.45)); }
+.h-cizim svg { width: 290px; height: 290px; }
+@keyframes nefes { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.07) rotate(3deg); } }
+.h-cubuklar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 5px; z-index: 5; }
+.h-cubuk { flex: 1; height: 3px; background: rgba(255,255,255,0.35); border-radius: 2px; overflow: hidden; }
+.h-cubuk div { height: 100%; width: 0; background: #fff; }
+.h-cubuk.bitti div { width: 100%; }
+.h-cubuk.aktif div { animation: dol 6s linear forwards; }
+@keyframes dol { to { width: 100%; } }
+.h-kapat { position: absolute; top: 26px; right: 14px; z-index: 6; background: rgba(0,0,0,0.45); color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+.h-sol, .h-sag { position: absolute; top: 70px; bottom: 140px; width: 40%; z-index: 3; cursor: pointer; }
+.h-sol { left: 0; }
+.h-sag { right: 0; }
+.h-icerik { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 22px 34px; z-index: 4; pointer-events: none; }
+.h-etiket { display: inline-block; background: #ef4444; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 10px; margin-bottom: 10px; }
+.h-icerik h2 { font-size: 30px; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
+.h-bilgi { color: #eef; font-size: 15px; margin-bottom: 6px; }
+.h-aciklama { color: #fff; font-size: 15px; line-height: 1.4; margin-bottom: 16px; }
+.h-buton { display: block; pointer-events: auto; text-align: center; background: #5fdc79; color: #111; font-weight: bold; font-size: 17px; padding: 15px; border-radius: 16px; text-decoration: none; }
 </style>
 </head>
 <body>
 <div class="app">
 
+  {% set renkler = {
+    "Elektronik": "linear-gradient(135deg, #3b82f6, #1e3a8a)",
+    "Cüzdan / Kimlik": "linear-gradient(135deg, #f59e0b, #92400e)",
+    "Anahtar": "linear-gradient(135deg, #a3a3a3, #404040)",
+    "Kitap / Defter": "linear-gradient(135deg, #34d399, #065f46)",
+    "Giyim": "linear-gradient(135deg, #ec4899, #831843)",
+    "Diğer": "linear-gradient(135deg, #8b5cf6, #3b0764)"
+  } %}
+
   <div class="baslik">
-    <div><span class="nokta"></span>URGENT LOST ITEMS</div>
-    <div>{{ acil|length }} active</div>
+    <div><span class="nokta"></span>ACİL KAYIP İLANLARI</div>
+    <div>{{ acil|length }} aktif</div>
   </div>
 
   <div class="hikayeler">
     {% for a in acil %}
-    <div class="hikaye">
-      <div class="halka">{{ a.emoji }}</div>
+    <div class="hikaye" onclick="hikayeAc({{ loop.index0 }})">
+       <div class="halka" style="background: {{ renkler.get(a.kategori, renkler['Diğer']) }}; position: relative; overflow: hidden;">
+        {{ a.emoji }}
+        <img src="/static/kategoriler/{{ a.foto }}" alt="" onerror="this.style.display='none'" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+      </div>
       <span class="puan">+{{ a.puan }}</span>
       <div class="ad">{{ a.ad }}</div>
     </div>
@@ -73,24 +128,30 @@ body { background: #0f1630; color: #fff; font-family: Arial, sans-serif; display
     <div class="avatar">🙂</div>
     <div class="karma-orta">
       <div class="rozet">CAMPUS HERO</div>
-      <div class="karma-yazi">Karma Points: <b>450</b></div>
-      <div class="cubuk"><div></div></div>
+      <div class="karma-yazi">Karma Puanı: <b>{{ toplam_karma }}</b></div>
+      <div class="cubuk"><div style="width: {{ [toplam_karma / 5, 100] | min }}%"></div></div>
     </div>
     <div class="zil">🔔</div>
   </div>
 
   <div class="butonlar">
     <button class="buton yesil" onclick="location.href='/ekle?tur=buldum'">
-      <div class="ikon">📸</div>
+      <span class="s" style="top:10px; right:12px; font-size:30px;">✨</span>
+      <span class="s" style="top:90px; right:8px; font-size:26px; animation-delay:0.8s;">💚</span>
+      <span class="s" style="bottom:70px; right:18px; font-size:34px; animation-delay:1.4s;">🎉</span>
+      <div class="ikon">🤲</div>
       <h2>Buldum</h2>
       <p>I found something</p>
-      <span>+50 karma</span>
+      <span class="etiket2">Karma kazan</span>
     </button>
     <button class="buton turuncu" onclick="location.href='/ekle?tur=kaybettim'">
+      <span class="s" style="top:10px; right:12px; font-size:30px;">❓</span>
+      <span class="s" style="top:90px; right:8px; font-size:26px; animation-delay:0.8s;">🎒</span>
+      <span class="s" style="bottom:70px; right:18px; font-size:34px; animation-delay:1.4s;">😟</span>
       <div class="ikon">🔍</div>
       <h2>Kaybettim</h2>
       <p>I lost something</p>
-      <span>Get matched fast</span>
+      <span class="etiket2">Hızlıca eşleş</span>
     </button>
   </div>
 
@@ -99,7 +160,7 @@ body { background: #0f1630; color: #fff; font-family: Arial, sans-serif; display
       <h3>📡 Campus Radar</h3>
       <div class="canli">● LIVE</div>
     </div>
-    <div class="alt-yazi">{{ son_24 }} items found in the last 24h</div>
+    <div class="alt-yazi">Son 24 saatte {{ son_24 }} eşya bulundu</div>
 
     <div class="radar">
       <div class="cember" style="width:280px;height:280px"></div>
@@ -107,17 +168,142 @@ body { background: #0f1630; color: #fff; font-family: Arial, sans-serif; display
       <div class="cember" style="width:140px;height:140px"></div>
       <div class="cember" style="width:70px;height:70px"></div>
 
+      <div class="capraz-x"></div>
+      <div class="capraz-y"></div>
+      <div class="tarama"></div>
+      <div class="merkez"></div>
+
       {% for r in radar %}
-      <div class="nokta2" style="left:{{ r.x }}%;top:{{ r.y }}%;background:{{ '#f59e0b' if r.kayip > 0 else '#4ade80' }}"></div>
-      <div class="etiket" style="left:{{ r.x }}%;top:{{ r.y + 8 }}%">{{ r.yer }} ({{ r.kayip + r.bulunan }})</div>
+        {% if r.kayip > 0 and r.bulunan > 0 %}
+          <div class="nokta2" style="left: {{ r.x - 2 }}%; top: {{ r.y }}%; background: #ef4444;"></div>
+          <div class="nokta2" style="left: {{ r.x + 2 }}%; top: {{ r.y }}%; background: #4ade80;"></div>
+        {% elif r.kayip > 0 %}
+          <div class="nokta2" style="left: {{ r.x }}%; top: {{ r.y }}%; background: #ef4444;"></div>
+        {% else %}
+          <div class="nokta2" style="left: {{ r.x }}%; top: {{ r.y }}%; background: #4ade80;"></div>
+        {% endif %}
+        <div class="etiket" style="left: {{ r.x }}%; top: {{ r.y + 8 }}%;">{{ r.yer }} ({{ r.kayip + r.bulunan }})</div>
       {% endfor %}
     </div>
 
-    <div class="birlesti">💚 <b>1,241</b> items reunited!</div>
+    <div class="birlesti">💚 <b>{{ bulunan_sayisi }}</b> eşya bulundu!</div>
   </div>
 
   <a class="liste-link" href="/liste">Tüm eşyaları gör →</a>
 
 </div>
+
+<!-- Hikâye görüntüleyici -->
+<div class="katman" id="katman">
+  <div class="h-kutu" id="hKutu">
+    <div class="h-dekor" id="hDekor"></div>
+    <div class="h-cizim" id="hCizim"></div>
+    <img class="h-foto" id="hFoto" alt="">
+    <div class="h-karartma"></div>
+    <div class="h-cubuklar" id="hCubuklar"></div>
+    <button class="h-kapat" onclick="hikayeKapat()">✕</button>
+    <div class="h-sol" onclick="hikayeGit(-1)"></div>
+    <div class="h-sag" onclick="hikayeGit(1)"></div>
+    <div class="h-icerik">
+      <div class="h-etiket" id="hEtiket"></div>
+      <h2 id="hAd"></h2>
+      <div class="h-bilgi" id="hBilgi"></div>
+      <div class="h-aciklama" id="hAciklama"></div>
+      <a class="h-buton" href="/ekle?tur=buldum">📸 Ben buldum</a>
+    </div>
+  </div>
+</div>
+
+<script>
+var HIKAYELER = {{ acil | tojson }};
+var RENKLER = {{ renkler | tojson }};
+
+var CIZIMLER = {
+  "Elektronik": '<svg viewBox="0 0 200 200"><rect x="35" y="45" width="130" height="85" rx="8" fill="#1e293b"/><rect x="43" y="53" width="114" height="69" rx="4" fill="#60a5fa"/><circle cx="80" cy="80" r="14" fill="#fde68a"/><path d="M43 122 L85 85 L115 110 L135 95 L157 115 L157 122Z" fill="#2563eb"/><path d="M20 140 H180 L170 155 H30Z" fill="#94a3b8"/><rect x="85" y="140" width="30" height="5" rx="2" fill="#64748b"/></svg>',
+  "Cüzdan / Kimlik": '<svg viewBox="0 0 200 200"><rect x="45" y="45" width="100" height="45" rx="6" fill="#f8fafc"/><rect x="55" y="54" width="40" height="6" rx="3" fill="#94a3b8"/><rect x="55" y="66" width="60" height="5" rx="2" fill="#cbd5e1"/><rect x="30" y="80" width="140" height="80" rx="14" fill="#b45309"/><rect x="30" y="80" width="140" height="14" rx="7" fill="#d97706"/><rect x="126" y="108" width="54" height="32" rx="10" fill="#78350f"/><circle cx="144" cy="124" r="6" fill="#fbbf24"/></svg>',
+  "Anahtar": '<svg viewBox="0 0 200 200"><circle cx="60" cy="100" r="42" fill="none" stroke="#94a3b8" stroke-width="5"/><circle cx="60" cy="100" r="26" fill="#fbbf24"/><circle cx="60" cy="100" r="10" fill="#1e293b"/><rect x="84" y="93" width="96" height="14" rx="5" fill="#fbbf24"/><rect x="150" y="107" width="9" height="18" fill="#fbbf24"/><rect x="168" y="107" width="9" height="13" fill="#fbbf24"/></svg>',
+  "Kitap / Defter": '<svg viewBox="0 0 200 200"><rect x="48" y="166" width="108" height="8" rx="2" fill="#f8fafc"/><rect x="45" y="38" width="110" height="132" rx="8" fill="#10b981"/><rect x="45" y="38" width="14" height="132" rx="6" fill="#047857"/><rect x="72" y="62" width="64" height="8" rx="4" fill="#d1fae5"/><rect x="72" y="80" width="46" height="8" rx="4" fill="#d1fae5"/><path d="M125 38 v52 l10 -8 l10 8 v-52z" fill="#f43f5e"/></svg>',
+  "Giyim": '<svg viewBox="0 0 200 200"><path d="M70 40 L100 52 L130 40 L172 62 L160 112 L138 102 L138 168 H62 V102 L40 112 L28 62Z" fill="#ec4899"/><path d="M100 52 V168" stroke="#9d174d" stroke-width="4"/><path d="M82 40 L100 62 L118 40" fill="none" stroke="#9d174d" stroke-width="5"/><rect x="70" y="128" width="22" height="26" rx="4" fill="#be185d"/><rect x="108" y="128" width="22" height="26" rx="4" fill="#be185d"/></svg>',
+  "Diğer": '<svg viewBox="0 0 200 200"><path d="M85 40 Q100 12 115 40" fill="none" stroke="#6d28d9" stroke-width="8"/><rect x="55" y="35" width="90" height="130" rx="30" fill="#8b5cf6"/><rect x="62" y="62" width="76" height="8" rx="4" fill="#a78bfa"/><rect x="72" y="90" width="56" height="52" rx="10" fill="#6d28d9"/><rect x="85" y="112" width="30" height="6" rx="3" fill="#ddd6fe"/></svg>'
+};
+
+var sira = 0;
+var zamanlayici = null;
+
+function hikayeAc(i) {
+  sira = i;
+  document.getElementById("katman").style.display = "flex";
+  document.body.style.overflow = "hidden";
+  goster();
+}
+
+function hikayeKapat() {
+  clearTimeout(zamanlayici);
+  document.getElementById("katman").style.display = "none";
+  document.body.style.overflow = "";
+}
+
+function hikayeGit(yon) {
+  var yeni = sira + yon;
+  if (yeni < 0) { yeni = 0; }
+  if (yeni >= HIKAYELER.length) { hikayeKapat(); return; }
+  sira = yeni;
+  goster();
+}
+
+function goster() {
+  var h = HIKAYELER[sira];
+
+  document.getElementById("hKutu").style.background = RENKLER[h.kategori] || RENKLER["Diğer"];
+  document.getElementById("hCizim").innerHTML = CIZIMLER[h.kategori] || CIZIMLER["Diğer"];
+
+  // Yüzen küçük emojiler
+  var dekor = document.getElementById("hDekor");
+  dekor.innerHTML = "";
+  var yerler = [[8, 12], [78, 10], [14, 48], [82, 44], [46, 6]];
+  for (var k = 0; k < yerler.length; k++) {
+    var e = document.createElement("span");
+    e.textContent = h.emoji;
+    e.style.left = yerler[k][0] + "%";
+    e.style.top = yerler[k][1] + "%";
+    e.style.fontSize = (28 + k * 6) + "px";
+    e.style.animationDelay = (k * 0.5) + "s";
+    dekor.appendChild(e);
+  }
+
+  // Gerçek fotoğraf dosyası varsa çizimin üstünde görünür
+  var foto = document.getElementById("hFoto");
+  foto.style.display = "none";
+  if (h.foto) {
+    foto.onload = function () { foto.style.display = "block"; };
+    foto.onerror = function () { foto.style.display = "none"; };
+    foto.src = "/static/kategoriler/" + h.foto;
+  }
+
+  document.getElementById("hEtiket").textContent = "KAYIP · +" + h.puan + " karma";
+  document.getElementById("hAd").textContent = h.ad;
+  document.getElementById("hBilgi").textContent = "📍 " + h.yer + " · " + h.zaman;
+  document.getElementById("hAciklama").textContent = h.aciklama || "";
+
+  var cubuklar = document.getElementById("hCubuklar");
+  cubuklar.innerHTML = "";
+  for (var j = 0; j < HIKAYELER.length; j++) {
+    var kutu = document.createElement("div");
+    kutu.className = "h-cubuk" + (j < sira ? " bitti" : (j === sira ? " aktif" : ""));
+    kutu.appendChild(document.createElement("div"));
+    cubuklar.appendChild(kutu);
+  }
+
+  clearTimeout(zamanlayici);
+  zamanlayici = setTimeout(function () { hikayeGit(1); }, 6000);
+}
+
+document.addEventListener("keydown", function (e) {
+  if (document.getElementById("katman").style.display !== "flex") { return; }
+  if (e.key === "Escape") { hikayeKapat(); }
+  if (e.key === "ArrowRight") { hikayeGit(1); }
+  if (e.key === "ArrowLeft") { hikayeGit(-1); }
+});
+</script>
 </body>
 </html>

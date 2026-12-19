@@ -5,10 +5,10 @@
 ## Özellikler
 
 - **Kayıp ve Buluntu İlanı Ekleme (`/ekle`):** Kullanıcılar kaybettikleri veya buldukları eşyaları kategori, kampüs konumu (Kütüphane, Yemekhane, Öğrenci Kafe, Derslik / Amfi, Yurt, Diğer) ve açıklama bilgileriyle sisteme kaydedebilir.
-- **Güvenlik Sorusu ile Sahiplik Doğrulama (`/dogrula/<id>`):** Bulunan eşyalar için kategoriye özel güvenlik soruları ([`sorular.py`](sorular.py)) belirlenir. Eşyanın sahibi olduğunu iddia eden kişi en fazla 3 deneme hakkıyla bu soruyu yanıtlayarak doğrulama yapabilir.
-- **Kampüs Radarı ve Ana Sayfa (`/`) :** Son eklenen acil kayıp ilanlarını, kampüs noktalarına göre kayıp/buluntu yoğunluğunu gösteren radarı ve son 24 saatte bulunan eşya sayısını gösterir.
+- **Güvenlik Sorusu ile Sahiplik Doğrulama (`/dogrula/<id>`):** Bulunan eşyalar için kategoriye özel güvenlik soruları ([`sorular.py`](sorular.py)) belirlenir. Eşyanın sahibi olduğunu iddia eden kişi en fazla 3 deneme hakkıyla bu soruyu yanıtlar; doğru cevapta eşyanın teslim noktası, eşya bulan kişideyse (`Bende`) seçilen iletişim bilgisi (WhatsApp, Instagram veya e-posta) gösterilir.
+- **Kampüs Radarı ve Ana Sayfa (`/`):** Son eklenen acil kayıp ilanlarını hikâye görünümünde, toplam karma puanını, kampüs noktalarına göre kayıp/buluntu yoğunluğunu gösteren radarı ve son 24 saatte bulunan eşya sayısını gösterir.
 - **İlan Listesi (`/liste`):** Tüm kayıp ve buluntu ilanlarının toplu olarak görüntülenmesini sağlar.
-- **SQLite Veritabanı:** Eşya ve mesaj kayıtları `Flask-SQLAlchemy` üzerinden otomatik oluşturulan SQLite veritabanında (`instance/bulundu.db`) saklanır.
+- **SQLite Veritabanı:** Eşya kayıtları `Flask-SQLAlchemy` üzerinden otomatik oluşturulan SQLite veritabanında (`instance/bulundu.db`) saklanır.
 
 ## Kullanılan Teknolojiler
 

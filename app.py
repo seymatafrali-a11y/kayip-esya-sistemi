@@ -1,10 +1,9 @@
 from datetime import datetime, timedelta
-import secrets
 from flask import Flask, request, redirect, render_template_string, session
 from flask_sqlalchemy import SQLAlchemy
 from sorular import GUVENLIK_SORULARI
 
-app = Flask("bulundu")
+app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///bulundu.db"
 app.secret_key = "bulundu-proje-anahtari"
 db = SQLAlchemy(app)
@@ -24,6 +23,15 @@ KATEGORI_PUAN = {
     "Kitap / Defter": 40,
     "Giyim": 30,
     "Diğer": 20,
+}
+# Hikâyelerde gösterilen kategori fotoğrafları (static/kategoriler klasöründe)
+KATEGORI_FOTO = {
+    "Elektronik": "elektronik.jpg",
+    "Cüzdan / Kimlik": "cuzdan.jpg",
+    "Anahtar": "anahtar.jpg",
+    "Kitap / Defter": "kitap.jpg",
+    "Giyim": "giyim.jpg",
+    "Diğer": "diger.jpg",
 }
 # Radar üzerindeki yerlerin konumu (soldan %, yukarıdan %)
 YERLER = {
@@ -48,15 +56,6 @@ class Esya(db.Model):
     teslim_noktasi = db.Column(db.String(100))
     iletisim_turu = db.Column(db.String(20))
     iletisim = db.Column(db.String(200))
-    chat_token = db.Column(db.String(64), unique=True)
-    zaman = db.Column(db.DateTime, default=datetime.now)
-
-
-class Mesaj(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    esya_id = db.Column(db.Integer, db.ForeignKey("esya.id"))
-    gonderen = db.Column(db.String(20))
-    metin = db.Column(db.Text)
     zaman = db.Column(db.DateTime, default=datetime.now)
 
 
@@ -73,15 +72,20 @@ def temizle(metin):
 
 @app.route("/")
 def ana_sayfa():
-    # 1) En son 6 kayıp ilanı
+    # 1) En son 6 kayıp ilanı (hikâyeler)
     kayiplar = Esya.query.filter_by(tur="kaybettim").order_by(Esya.id.desc()).limit(6).all()
     acil = []
     for e in kayiplar:
         acil.append({
             "id": e.id,
             "ad": e.ad,
+            "kategori": e.kategori,
+            "yer": e.yer,
+            "aciklama": e.aciklama or "",
+            "zaman": e.zaman.strftime("%d.%m %H:%M"),
             "emoji": KATEGORI_EMOJI.get(e.kategori, "📦"),
             "puan": KATEGORI_PUAN.get(e.kategori, 20),
+            "foto": KATEGORI_FOTO.get(e.kategori, "diger.jpg"),
         })
 
     # 2) Son 24 saatte bulunan eşya sayısı
@@ -96,14 +100,24 @@ def ana_sayfa():
         if kayip + bulunan > 0:
             radar.append({"yer": yer, "x": x, "y": y, "kayip": kayip, "bulunan": bulunan})
 
-    return sayfa("index.html", acil=acil, son_24=son_24, radar=radar)
+    # 4) Bulunan eşya sayısı
+    bulunan_sayisi = Esya.query.filter_by(tur="buldum").count()
+
+    # 5) Toplam karma puanı: bulunan eşyaların kategori puanlarının toplamı
+    buldum_listesi = Esya.query.filter_by(tur="buldum").all()
+    toplam_karma = sum(KATEGORI_PUAN.get(e.kategori, 20) for e in buldum_listesi)
+
+    return sayfa("index.html", acil=acil, son_24=son_24, radar=radar,
+                 bulunan_sayisi=bulunan_sayisi, toplam_karma=toplam_karma)
 
 
 @app.route("/ekle", methods=["GET", "POST"])
 def ekle():
     if request.method == "POST":
+        tur = request.form.get("tur")
+        bende = tur == "buldum" and request.form.get("teslim_noktasi") == "Bende"
         yeni = Esya(
-            tur=request.form.get("tur"),
+            tur=tur,
             ad=request.form.get("ad"),
             kategori=request.form.get("kategori"),
             yer=request.form.get("yer"),
@@ -111,32 +125,14 @@ def ekle():
             gizli_soru=request.form.get("gizli_soru"),
             gizli_cevap=request.form.get("gizli_cevap"),
             teslim_noktasi=request.form.get("teslim_noktasi"),
-            iletisim_turu=(
-    request.form.get("iletisim_turu")
-    if request.form.get("tur") == "buldum"
-    and request.form.get("teslim_noktasi") == "Bende"
-    else None
-),
-iletisim=(
-    request.form.get("iletisim", "").strip()
-    if request.form.get("tur") == "buldum"
-    and request.form.get("teslim_noktasi") == "Bende"
-    else None
-),
-            chat_token=secrets.token_urlsafe(16),
+            iletisim_turu=request.form.get("iletisim_turu") if bende else None,
+            iletisim=request.form.get("iletisim", "").strip() if bende else None,
         )
         db.session.add(yeni)
         db.session.commit()
         return redirect("/liste")
     tur = request.args.get("tur", "kaybettim")
     return sayfa("ekle.html", tur=tur, sorular=GUVENLIK_SORULARI)
-
-
-@app.route("/kaydedildi/<token>")
-def kaydedildi(token):
-    esya = Esya.query.filter_by(chat_token=token).first_or_404()
-    link = request.host_url + "sohbet/" + token
-    return sayfa("kaydedildi.html", esya=esya, link=link)
 
 
 @app.route("/dogrula/<int:esya_id>", methods=["GET", "POST"])
@@ -153,9 +149,11 @@ def dogrula(esya_id):
         durum = "dogru"
     elif request.method == "POST" and harcanan < 3:
         verilen = temizle(request.form.get("cevap"))
-        kabul = [temizle(k) for k in (esya.gizli_cevap or "").split(",")]
-        kabul = [k for k in kabul if len(k) >= 2]
-        if len(verilen) >= 3 and any(k in verilen or verilen in k for k in kabul):
+        parcalar = [temizle(p) for p in (esya.gizli_cevap or "").split(",")]
+        parcalar = [p for p in parcalar if len(p) >= 2]
+
+        # Cevaptaki her parça (virgülle ayrılmış) verilen cevapta geçmeli
+        if len(verilen) >= 3 and parcalar and all(p in verilen for p in parcalar):
             dogrulananlar = session.get("dogrulanan", [])
             dogrulananlar.append(esya.id)
             session["dogrulanan"] = dogrulananlar
@@ -167,31 +165,6 @@ def dogrula(esya_id):
             durum = "yanlis"
 
     return sayfa("dogrula.html", esya=esya, durum=durum, kalan=3 - harcanan)
-
-
-def sohbet_goster(esya, rol):
-    if request.method == "POST":
-        metin = (request.form.get("metin") or "").strip()
-        if metin:
-            db.session.add(Mesaj(esya_id=esya.id, gonderen=rol, metin=metin[:500]))
-            db.session.commit()
-        return redirect(request.path)
-    mesajlar = Mesaj.query.filter_by(esya_id=esya.id).order_by(Mesaj.id).all()
-    return sayfa("sohbet.html", esya=esya, rol=rol, mesajlar=mesajlar)
-
-
-@app.route("/sohbet/<token>", methods=["GET", "POST"])
-def sohbet_bulan(token):
-    esya = Esya.query.filter_by(chat_token=token).first_or_404()
-    return sohbet_goster(esya, "bulan")
-
-
-@app.route("/sohbet-sahibi/<int:esya_id>", methods=["GET", "POST"])
-def sohbet_sahibi(esya_id):
-    esya = Esya.query.get_or_404(esya_id)
-    if esya.id not in session.get("dogrulanan", []):
-        return redirect("/dogrula/" + str(esya_id))
-    return sohbet_goster(esya, "sahibi")
 
 
 @app.route("/liste")

@@ -18,6 +18,7 @@ button { width: 100%; padding: 14px; border: none; border-radius: 14px; backgrou
 .yanlis { color: #f87171; margin-bottom: 14px; }
 .yer { background: #0f1630; border-radius: 14px; padding: 14px; color: #fff; margin-bottom: 14px; }
 a { display: block; text-align: center; margin-top: 20px; color: #aab; }
+a.btn { margin-top: 0; padding: 14px; border-radius: 14px; background: #5fdc79; color: #111; font-weight: bold; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -28,22 +29,27 @@ a { display: block; text-align: center; margin-top: 20px; color: #aab; }
     {% if durum == "dogru" %}
       <p class="dogru">✅ Doğru cevap! Eşyanın sahibi olduğunu doğruladın.</p>
       <div class="yer">📍 Eşya şu an: <b>{{ esya.teslim_noktasi }}</b></div>
+
       {% if esya.teslim_noktasi == "Bende" %}
         {% if esya.iletisim_turu == "whatsapp" %}
-  <p>Bulan kişiye WhatsApp'tan ulaş:</p>
-  <a href="https://wa.me/{{ esya.iletisim|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') }}">WhatsApp'tan yaz</a>
-{% elif esya.iletisim_turu == "instagram" %}
-  <p>Bulan kişiye Instagram'dan ulaş:</p>
-  <a href="https://www.instagram.com/{{ esya.iletisim|replace('@', '') }}">Instagram'ı aç</a>
-{% elif esya.iletisim_turu == "email" %}
-  <p>Bulan kişiye e-posta gönder:</p>
-  <a href="mailto:{{ esya.iletisim }}">{{ esya.iletisim }}</a>
-{% endif %}
+          <p>Bulan kişiye WhatsApp'tan ulaş:</p>
+          <a class="btn" href="https://wa.me/{{ esya.iletisim|replace(' ', '')|replace('+', '')|replace('-', '')|replace('(', '')|replace(')', '') }}">WhatsApp'tan yaz</a>
+        {% elif esya.iletisim_turu == "instagram" %}
+          <p>Bulan kişiye Instagram'dan ulaş:</p>
+          <a class="btn" href="https://www.instagram.com/{{ esya.iletisim|replace('@', '') }}">Instagram'ı aç</a>
+        {% elif esya.iletisim_turu == "email" %}
+          <p>Bulan kişiye e-posta gönder:</p>
+          <a class="btn" href="mailto:{{ esya.iletisim }}">{{ esya.iletisim }}</a>
+        {% else %}
+          <p>Bulan kişi iletişim bilgisi bırakmamış. Eşyayı bulana başka bir yoldan ulaşmayı dene.</p>
+        {% endif %}
       {% else %}
         <p>Eşyayı bu noktadan kimliğinle alabilirsin.</p>
       {% endif %}
+
     {% elif kalan <= 0 %}
       <p class="yanlis">🔒 Deneme hakkın bitti.</p>
+
     {% else %}
       <p>Eşyanın sahibi olduğunu doğrulamak için bulanın sorduğu soruyu cevapla:</p>
       <div class="soru">{{ esya.gizli_soru }}</div>
