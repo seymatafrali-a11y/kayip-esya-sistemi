@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timedelta
 from flask import Flask, request, redirect, render_template_string, session
 from flask_sqlalchemy import SQLAlchemy
@@ -64,10 +65,29 @@ def sayfa(dosya, **veri):
         return render_template_string(f.read(), **veri)
 
 
+TURKCE_DONUSUM = str.maketrans("çğıöşü", "cgiosu")
+DOLGU_KELIMELER = {"bir", "ve", "ile", "de", "da"}
+
+
 def temizle(metin):
     metin = (metin or "").strip()
     metin = metin.replace("İ", "i").replace("I", "i").lower().replace("ı", "i")
+    metin = metin.translate(TURKCE_DONUSUM)
     return " ".join(metin.split())
+
+
+def kelimeler(metin):
+    return re.findall(r"[a-z0-9]+", temizle(metin))
+
+
+def cevap_dogru_mu(beklenen, verilen):
+    beklenen_liste = kelimeler(beklenen)
+    verilen_kume = set(kelimeler(verilen))
+
+    anlamli = [k for k in beklenen_liste if k not in DOLGU_KELIMELER]
+    aranan = anlamli if anlamli else beklenen_liste
+
+    return bool(aranan) and bool(verilen_kume) and all(k in verilen_kume for k in aranan)
 
 
 @app.route("/")
@@ -148,12 +168,7 @@ def dogrula(esya_id):
     if esya.id in session.get("dogrulanan", []):
         durum = "dogru"
     elif request.method == "POST" and harcanan < 3:
-        verilen = temizle(request.form.get("cevap"))
-        parcalar = [temizle(p) for p in (esya.gizli_cevap or "").split(",")]
-        parcalar = [p for p in parcalar if len(p) >= 2]
-
-        # Cevaptaki her parça (virgülle ayrılmış) verilen cevapta geçmeli
-        if len(verilen) >= 3 and parcalar and all(p in verilen for p in parcalar):
+        if cevap_dogru_mu(esya.gizli_cevap, request.form.get("cevap")):
             dogrulananlar = session.get("dogrulanan", [])
             dogrulananlar.append(esya.id)
             session["dogrulanan"] = dogrulananlar
