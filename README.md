@@ -10,6 +10,8 @@
 ![Flask](https://img.shields.io/badge/Flask-Web_App-000000?style=flat-square&logo=flask&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-Veritabanı-003B57?style=flat-square&logo=sqlite&logoColor=white)
 
+**[Canlı Demo: kampustebulundu.pythonanywhere.com](https://kampustebulundu.pythonanywhere.com)**
+
 </div>
 
 ---
