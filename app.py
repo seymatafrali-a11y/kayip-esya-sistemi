@@ -1,12 +1,18 @@
+import os
 import re
 from datetime import datetime, timedelta
 from flask import Flask, request, redirect, render_template_string, session
 from flask_sqlalchemy import SQLAlchemy
 from sorular import GUVENLIK_SORULARI
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
+os.makedirs(INSTANCE_DIR, exist_ok=True)
+DB_PATH = os.path.join(INSTANCE_DIR, "bulundu.db").replace("\\", "/")
+
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///bulundu.db"
-app.secret_key = "bulundu-proje-anahtari"
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DB_PATH}"
+app.secret_key = os.environ.get("SECRET_KEY", "bulundu-proje-anahtari")
 db = SQLAlchemy(app)
 
 KATEGORI_EMOJI = {
@@ -61,7 +67,7 @@ class Esya(db.Model):
 
 
 def sayfa(dosya, **veri):
-    with open(dosya, encoding="utf-8") as f:
+    with open(os.path.join(BASE_DIR, dosya), encoding="utf-8") as f:
         return render_template_string(f.read(), **veri)
 
 
@@ -207,4 +213,5 @@ with app.app_context():
                 "ALTER TABLE esya ADD COLUMN iletisim VARCHAR(200)"
             )
 
-app.run(debug=True)
+if __name__ == "__main__":
+    app.run(debug=True)
